@@ -96,6 +96,18 @@ keybinds clear-defaults=true {
         bind "w" { SearchToggleOption "Wrap"; }
     }
     session {
+        bind "m" {
+            Run "python3" "/home/jente/.config/zellij/layout-manager.py" {
+                floating true
+                close_on_exit true
+                name "Layout Manager"
+                x "10%"
+                y "15%"
+                width "80%"
+                height "70%"
+            }
+            SwitchToMode "normal"
+        }
         bind "a" {
             LaunchOrFocusPlugin "zellij:about" {
                 floating true
@@ -265,6 +277,14 @@ plugins {
     status-bar location="zellij:status-bar"
     strider location="zellij:strider"
     tab-bar location="zellij:tab-bar"
+    // Left sidebar, styled to match the terminal's Catppuccin Macchiato palette.
+    vertical-tabs location="file:~/.config/zellij/plugins/zellij-vertical-tabs.wasm" {
+        format "#[fg=#cad3f5] {index}  {name}{sync}{fullscreen}"
+        format_active "#[fg=#181926,bg=#c6a0f6,bold,fill] {index}  {name}{sync}{fullscreen}"
+        max_name_length 15
+        padding_top 1
+        border "#[fg=#494d64]│"
+    }
     welcome-screen location="zellij:session-manager" {
         welcome_screen true
     }
@@ -326,7 +346,7 @@ web_client {
 // The name of the default layout to load on startup
 // Default: "default"
 // 
-// default_layout "compact"
+default_layout "vertical-tabs-left"
  
 // The folder in which Zellij will look for layouts
 // (Requires restart)

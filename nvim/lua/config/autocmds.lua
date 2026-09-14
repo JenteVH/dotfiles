@@ -2,6 +2,21 @@ local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 local autosave_timer
 
+-- Close the location list after jumping to the selected item.
+autocmd("FileType", {
+  group = augroup("location_list_enter", { clear = true }),
+  pattern = "qf",
+  callback = function(args)
+    if vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1 then
+      vim.keymap.set("n", "<CR>", "<CR><Cmd>lclose<CR>", {
+        buffer = args.buf,
+        silent = true,
+        desc = "Jump to location and close list",
+      })
+    end
+  end,
+})
+
 -- Highlight on yank
 autocmd("TextYankPost", {
   group = augroup("highlight_yank", { clear = true }),

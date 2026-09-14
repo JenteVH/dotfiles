@@ -1,156 +1,126 @@
 return {
-  -- Treesitter
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "master",
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
-    dependencies = {
-      "nvim-treesitter/nvim-treesitter-textobjects",
-      "nvim-treesitter/playground",
-      "windwp/nvim-ts-autotag",
-    },
     config = function()
-      -- Use a writable location for parsers (needed for Docker)
-      local parser_install_dir = vim.fn.stdpath("data") .. "/treesitter-parsers"
-      vim.opt.runtimepath:prepend(parser_install_dir)
+      local treesitter = require("nvim-treesitter")
+      -- Keep parsers and queries in a writable location (also used in Docker).
+      treesitter.setup({ install_dir = vim.fn.stdpath("data") .. "/treesitter-parsers" })
 
-      local incremental_selection = require("nvim-treesitter.incremental_selection")
-      local parsers = require("nvim-treesitter.parsers")
+      local function enable(bufnr)
+        if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
+          return
+        end
+        local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
+        if not lang or not vim.treesitter.get_parser(bufnr, lang) then
+          return
+        end
 
-      local function with_parser(fn)
-        return function()
-          if not parsers.has_parser() then
-            return
-          end
-
-          fn()
+        vim.treesitter.start(bufnr, lang)
+        if lang ~= "dart" and lang ~= "rust" and vim.treesitter.query.get(lang, "indents") then
+          vim.bo[bufnr].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          vim.bo[bufnr].smartindent = false
         end
       end
 
-      require("nvim-treesitter.configs").setup({
-        parser_install_dir = parser_install_dir,
-        ensure_installed = {
-          "python",
-          "lua",
-          "rust",
-          "vim",
-          "vimdoc",
-          "json",
-          "yaml",
-          "toml",
-          "markdown",
-          "markdown_inline",
-          "bash",
-          "dockerfile",
-          "html",
-          "css",
-          "javascript",
-          "typescript",
-          "tsx",
-          "regex",
-          "sql",
-          "dart",
-          "php",
-          "php_only",
-          "blade",
-          "cpp",
-          "c",
-        },
-        sync_install = false,
-        auto_install = true,
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = false,
-        },
-        indent = {
-          enable = true,
-          disable = { "dart", "rust" },
-        },
-        autotag = {
-          enable = true,
-        },
-        incremental_selection = {
-          enable = true,
-          keymaps = {
-            init_selection = false,
-            node_incremental = false,
-            scope_incremental = false,
-            node_decremental = false,
-          },
-        },
-        textobjects = {
-          select = {
-            enable = true,
-            lookahead = true,
-            keymaps = {
-              ["af"] = "@function.outer",
-              ["if"] = "@function.inner",
-              ["ac"] = "@class.outer",
-              ["ic"] = "@class.inner",
-              ["aa"] = "@parameter.outer",
-              ["ia"] = "@parameter.inner",
-              ["ab"] = "@block.outer",
-              ["ib"] = "@block.inner",
-            },
-          },
-          move = {
-            enable = true,
-            set_jumps = true,
-            goto_next_start = {
-              ["]m"] = "@function.outer",
-              ["]]"] = "@class.outer",
-            },
-            goto_next_end = {
-              ["]M"] = "@function.outer",
-              ["]["] = "@class.outer",
-            },
-            goto_previous_start = {
-              ["[m"] = "@function.outer",
-              ["[["] = "@class.outer",
-            },
-            goto_previous_end = {
-              ["[M"] = "@function.outer",
-              ["[]"] = "@class.outer",
-            },
-          },
-          swap = {
-            enable = true,
-            swap_next = {
-              ["<leader>a"] = "@parameter.inner",
-            },
-            swap_previous = {
-              ["<leader>A"] = "@parameter.inner",
-            },
-          },
-        },
+      local function enable_loaded_buffers()
+        for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+          enable(bufnr)
+        end
+      end
+
+      treesitter.install({
+        "python", "lua", "rust", "vim", "vimdoc", "json", "yaml", "toml",
+        "markdown", "markdown_inline", "bash", "dockerfile", "html", "css",
+        "javascript", "typescript", "tsx", "regex", "sql", "dart", "php",
+        "php_only", "blade", "cpp", "c",
+      }):await(function(err)
+        if not err then
+          vim.schedule(enable_loaded_buffers)
+        end
+      end)
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
+        callback = function(args)
+          enable(args.buf)
+          local lang = vim.treesitter.language.get_lang(args.match)
+          if lang and require("nvim-treesitter.parsers")[lang] then
+            -- Install additional languages on demand and enable the first buffer too.
+            treesitter.install({ lang }):await(function(err)
+              if not err then
+                vim.schedule(function() enable(args.buf) end)
+              end
+            end)
+          end
+        end,
       })
 
-      local selection_keymaps = {
-        n = {
-          ["<M-Space>"] = { incremental_selection.init_selection, "Start incremental selection" },
-          ["<C-Space>"] = { incremental_selection.init_selection, "Start incremental selection" },
-          ["<C-@>"] = { incremental_selection.init_selection, "Start incremental selection" },
-        },
-        x = {
-          ["<M-Space>"] = { incremental_selection.node_incremental, "Increment selection to named node" },
-          ["<C-Space>"] = { incremental_selection.node_incremental, "Increment selection to named node" },
-          ["<C-@>"] = { incremental_selection.node_incremental, "Increment selection to named node" },
-          ["<C-s>"] = { incremental_selection.scope_incremental, "Increment selection to surrounding scope" },
-          ["<M-BS>"] = { incremental_selection.node_decremental, "Shrink selection to previous named node" },
-          ["<M-Del>"] = { incremental_selection.node_decremental, "Shrink selection to previous named node" },
-          ["<C-BS>"] = { incremental_selection.node_decremental, "Shrink selection to previous named node" },
-          ["<BS>"] = { incremental_selection.node_decremental, "Shrink selection to previous named node" },
-        },
-      }
-
-      for mode, mappings in pairs(selection_keymaps) do
-        for lhs, mapping in pairs(mappings) do
-          vim.keymap.set(mode, lhs, with_parser(mapping[1]), {
-            silent = true,
-            desc = mapping[2],
-          })
-        end
+      local selection = require("config.treesitter_selection")
+      for _, lhs in ipairs({ "<M-Space>", "<C-Space>", "<C-@>" }) do
+        vim.keymap.set({ "n", "x" }, lhs, selection.grow, {
+          silent = true, desc = "Increment selection to named node",
+        })
+      end
+      vim.keymap.set("x", "<C-s>", selection.scope, {
+        silent = true, desc = "Increment selection to surrounding scope",
+      })
+      for _, lhs in ipairs({ "<M-BS>", "<M-Del>", "<C-BS>", "<BS>" }) do
+        vim.keymap.set("x", lhs, selection.shrink, {
+          silent = true, desc = "Shrink selection to previous named node",
+        })
       end
     end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    branch = "main",
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    config = function()
+      require("nvim-treesitter-textobjects").setup({
+        select = { lookahead = true },
+        move = { set_jumps = true },
+      })
+
+      local select = require("nvim-treesitter-textobjects.select")
+      for lhs, capture in pairs({
+        af = "@function.outer", ["if"] = "@function.inner",
+        ac = "@class.outer", ic = "@class.inner",
+        aa = "@parameter.outer", ia = "@parameter.inner",
+        ab = "@block.outer", ib = "@block.inner",
+      }) do
+        vim.keymap.set({ "x", "o" }, lhs, function()
+          select.select_textobject(capture, "textobjects")
+        end, { silent = true, desc = "Select " .. capture })
+      end
+
+      local move = require("nvim-treesitter-textobjects.move")
+      for method, mappings in pairs({
+        goto_next_start = { ["]m"] = "@function.outer", ["]]"] = "@class.outer" },
+        goto_next_end = { ["]M"] = "@function.outer", ["]["] = "@class.outer" },
+        goto_previous_start = { ["[m"] = "@function.outer", ["[["] = "@class.outer" },
+        goto_previous_end = { ["[M"] = "@function.outer", ["[]"] = "@class.outer" },
+      }) do
+        for lhs, capture in pairs(mappings) do
+          vim.keymap.set({ "n", "x", "o" }, lhs, function()
+            move[method](capture, "textobjects")
+          end, { silent = true, desc = method:gsub("_", " ") .. " " .. capture })
+        end
+      end
+
+      local swap = require("nvim-treesitter-textobjects.swap")
+      vim.keymap.set("n", "<leader>a", function() swap.swap_next("@parameter.inner") end, {
+        silent = true, desc = "Swap with next parameter",
+      })
+      vim.keymap.set("n", "<leader>A", function() swap.swap_previous("@parameter.inner") end, {
+        silent = true, desc = "Swap with previous parameter",
+      })
+    end,
+  },
+  {
+    "windwp/nvim-ts-autotag",
+    opts = {},
   },
 }

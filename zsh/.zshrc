@@ -33,6 +33,9 @@ fi
 export EDITOR=nvim
 export VISUAL=nvim
 
+# Default terminal emulator
+export TERMINAL=wezterm
+
 # Local binaries (e.g. self-built lazysql in ~/Documents/OSS) take precedence
 if [[ -d "$HOME/go/bin" && ":$PATH:" != *":$HOME/go/bin:"* ]]; then
   export PATH="$HOME/go/bin:$PATH"
@@ -53,3 +56,5 @@ export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
 
 # Machine-local secrets and overrides (not version-controlled)
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+# opencode-stt plugin
+export STT_PYTHON_PATH="$HOME/.local/share/opencode-stt/venv/bin/python"

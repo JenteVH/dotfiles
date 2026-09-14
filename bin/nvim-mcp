@@ -1,4 +1,8 @@
 #!/bin/sh
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")/../nvim-mcp" && pwd)
+if [ ! -x "$project_dir/.venv/bin/python" ]; then
+    echo "Neovim MCP dependencies are missing. Run: uv sync --frozen --directory $project_dir" >&2
+    exit 1
+fi
 exec "$project_dir/.venv/bin/python" "$project_dir/server.py" "$@"

@@ -1,13 +1,39 @@
 local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 local act = wezterm.action
+local sessions = dofile(wezterm.config_dir .. '/sessions.lua')
 
-config.font = wezterm.font('FiraCode Nerd Font', { weight = 'Medium' })
-config.font_size = 13.0
+-- Ported from kitty.conf (the last font_size setting there is 12.5).
+-- WezTerm has no symbol_map equivalent; use JetBrains Mono Thin for missing glyphs.
+config.font = wezterm.font_with_fallback {
+  'AudioLink Mono',
+  { family = 'JetBrains Mono', weight = 'Thin' },
+}
+config.font_size = 12.5
 config.harfbuzz_features = { 'calt=1', 'clig=1', 'liga=1' }
+config.default_prog = { 'zsh' }
+config.send_composed_key_when_left_alt_is_pressed = false
+config.send_composed_key_when_right_alt_is_pressed = false
+config.enable_kitty_keyboard = true
 
-config.color_scheme = 'Tokyo Night Storm'
-config.window_background_opacity = 0.95
+-- Exact Catppuccin Macchiato palette from the active Kitty config.
+config.colors = {
+  foreground = '#cad3f5', background = '#24273a',
+  selection_fg = '#24273a', selection_bg = '#f4dbd6',
+  cursor_bg = '#f4dbd6', cursor_fg = '#24273a', cursor_border = '#f4dbd6',
+  scrollbar_thumb = '#939ab7', split = '#6e738d', visual_bell = '#eed49f',
+  ansi = { '#494d64', '#ed8796', '#a6da95', '#eed49f', '#8aadf4', '#f5bde6', '#8bd5ca', '#b8c0e0' },
+  brights = { '#5b6078', '#ed8796', '#a6da95', '#eed49f', '#8aadf4', '#f5bde6', '#8bd5ca', '#a5adcb' },
+  tab_bar = {
+    background = '#181926',
+    active_tab = { fg_color = '#181926', bg_color = '#c6a0f6', intensity = 'Bold', italic = true },
+    inactive_tab = { fg_color = '#cad3f5', bg_color = '#1e2030' },
+    inactive_tab_hover = { fg_color = '#cad3f5', bg_color = '#363a4f' },
+    new_tab = { fg_color = '#cad3f5', bg_color = '#181926' },
+    new_tab_hover = { fg_color = '#181926', bg_color = '#c6a0f6' },
+  },
+}
+config.window_background_opacity = 1.0
 
 config.front_end = "WebGpu"
 config.max_fps = 120
@@ -17,10 +43,10 @@ config.scrollback_lines = 10000
 config.initial_cols = 120
 config.initial_rows = 35
 config.window_padding = {
-  left = 8,
-  right = 8,
-  top = 8,
-  bottom = 8,
+  left = '4pt',
+  right = '4pt',
+  top = '4pt',
+  bottom = '4pt',
 }
 config.window_decorations = "NONE"
 
@@ -28,14 +54,38 @@ config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
 config.tab_bar_at_bottom = false
 config.use_fancy_tab_bar = false
+config.show_new_tab_button_in_tab_bar = false
 
-config.default_cursor_style = 'SteadyBlock'
+wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
+  local colors = cfg.colors.tab_bar
+  local style = tab.is_active and colors.active_tab
+    or (hover and colors.inactive_tab_hover or colors.inactive_tab)
+  local title = tab.tab_title ~= '' and tab.tab_title or tab.active_pane.title
+  title = wezterm.truncate_right(tostring(tab.tab_index + 1) .. ': ' .. title, math.max(1, max_width - 3))
+  return {
+    { Background = { Color = style.bg_color } },
+    { Foreground = { Color = style.fg_color } },
+    { Text = ' ' .. title .. ' ' },
+    { Background = { Color = colors.background } },
+    { Foreground = { Color = style.bg_color } },
+    { Text = wezterm.nerdfonts.pl_right_hard_divider },
+  }
+end)
+
+config.default_cursor_style = 'BlinkingBlock'
 
 config.enable_scroll_bar = false
 config.audible_bell = "Disabled"
 config.hyperlink_rules = wezterm.default_hyperlink_rules()
 
 config.keys = {
+  { key = 'h', mods = 'ALT', action = act.SendString '\x1bh' },
+  { key = 'j', mods = 'ALT', action = act.SendString '\x1bj' },
+  { key = 'k', mods = 'ALT', action = act.SendString '\x1bk' },
+  { key = 'l', mods = 'ALT', action = act.SendString '\x1bl' },
+  { key = 's', mods = 'CTRL|SHIFT', action = sessions.save_action(true) },
+  { key = 'o', mods = 'CTRL|ALT', action = sessions.open_action() },
+  { key = 'F7', mods = 'NONE', action = act.ActivateKeyTable { name = 'sessions', one_shot = true, timeout_milliseconds = 5000 } },
   { key = 'c', mods = 'CTRL|SHIFT', action = act.CopyTo 'Clipboard' },
   { key = 'v', mods = 'CTRL|SHIFT', action = act.PasteFrom 'Clipboard' },
 
@@ -120,6 +170,15 @@ config.keys = {
   { key = 'g', mods = 'CTRL|SHIFT', action = act.EmitEvent 'scrollback-to-less' },
 }
 
+config.key_tables = {
+  sessions = {
+    { key = 's', action = sessions.save_action(false) },
+    { key = 'f', action = sessions.save_action(true) },
+    { key = 'o', action = sessions.open_action() },
+    { key = 'Escape', action = act.PopKeyTable },
+  },
+}
+
 wezterm.on('scrollback-to-vim', function(window, pane)
   local text = pane:get_lines_as_text(pane:get_dimensions().scrollback_rows)
   local name = os.tmpname()
@@ -158,17 +217,17 @@ config.mouse_bindings = {
   {
     event = { Up = { streak = 1, button = 'Left' } },
     mods = 'NONE',
-    action = act.CompleteSelection 'ClipboardAndPrimarySelection',
+    action = act.CompleteSelection 'PrimarySelection',
   },
   {
     event = { Up = { streak = 2, button = 'Left' } },
     mods = 'NONE',
-    action = act.CompleteSelection 'ClipboardAndPrimarySelection',
+    action = act.CompleteSelection 'PrimarySelection',
   },
   {
     event = { Up = { streak = 3, button = 'Left' } },
     mods = 'NONE',
-    action = act.CompleteSelection 'ClipboardAndPrimarySelection',
+    action = act.CompleteSelection 'PrimarySelection',
   },
 
   {

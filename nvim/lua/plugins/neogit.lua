@@ -8,6 +8,18 @@ return {
     keys = {
       { "<leader>gg", "<cmd>Neogit<cr>", desc = "Neogit" },
     },
-    opts = {},
+    opts = {
+      mappings = {
+        popup = {
+          -- Keep navigation keys free and provide aliases for both layouts.
+          ["l"] = false,
+          ["gl"] = "LogPopup",
+          ["gi"] = "IgnorePopup",
+        },
+        status = {
+          ["gu"] = "Unstage",
+        },
+      },
+    },
   },
 }

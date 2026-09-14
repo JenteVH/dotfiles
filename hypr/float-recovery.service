@@ -1,0 +1,9 @@
+[Unit]
+Description=Recover off-screen Hyprland floating windows after display reconnects
+PartOf=hyprland-session.target
+After=hyprland-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/float-recovery.py --watch
+Restart=on-failure
+RestartSec=3

@@ -1,0 +1,10 @@
+[Unit]
+Description=Recover Hyprland outputs and the laptop panel after resume
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/display-guard.py --watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

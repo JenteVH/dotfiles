@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "tabs": [
+    {
+      "title": "",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente"
+      }
+    },
+    {
+      "title": "",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis",
+        "argv": [
+          "zsh",
+          "-ic",
+          "codex"
+        ]
+      }
+    },
+    {
+      "title": "autralis",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      },
+      "active": true
+    },
+    {
+      "title": "backend",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-backend",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "sales",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-sales-service",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "inspection",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-inspection-manager",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "docs",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-doc-generation-service",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "gateway",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-api-gateway",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "asset",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-asset-service",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "realtime",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-real-time-service",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "frontend",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/expert4-frontend",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "mobile",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/autralis-seller-mobile",
+        "argv": [
+          "zsh",
+          "-ic",
+          "nvim"
+        ]
+      }
+    },
+    {
+      "title": "eurotax",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis",
+        "argv": [
+          "zsh",
+          "-ic",
+          "tsh ssh -N -L 0.0.0.0:12345:10.0.1.13:5432 autralis@AutralisWeb03"
+        ]
+      }
+    },
+    {
+      "title": "new-mobile",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/autralis/mobile-rework",
+        "argv": [
+          "/usr/bin/nvim"
+        ]
+      }
+    },
+    {
+      "title": "PROD-db",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente"
+      }
+    }
+  ]
+}

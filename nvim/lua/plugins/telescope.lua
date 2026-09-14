@@ -2,7 +2,8 @@ return {
   -- Telescope
   {
     "nvim-telescope/telescope.nvim",
-    branch = "0.1.x",
+    -- 0.1.x uses preview APIs removed by nvim-treesitter's main branch.
+    version = "^0.2.2",
     dependencies = {
       "nvim-lua/plenary.nvim",
       {
@@ -25,6 +26,7 @@ return {
 
       telescope.setup({
         defaults = {
+          initial_mode = "insert",
           path_display = { "smart" },
           sorting_strategy = "ascending",
           scroll_strategy = "limit",
@@ -88,7 +90,27 @@ return {
           },
         },
         pickers = {
+          -- Context already supplies the query or result list; start by navigating.
+          grep_string = { initial_mode = "normal" },
+          lsp_references = { initial_mode = "normal" },
+          lsp_definitions = { initial_mode = "normal" },
+          lsp_implementations = { initial_mode = "normal" },
+          lsp_type_definitions = { initial_mode = "normal" },
+          lsp_document_symbols = { initial_mode = "normal" },
+          lsp_incoming_calls = { initial_mode = "normal" },
+          lsp_outgoing_calls = { initial_mode = "normal" },
+          diagnostics = { initial_mode = "normal" },
+          git_commits = { initial_mode = "normal" },
+          git_bcommits = { initial_mode = "normal" },
+          git_bcommits_range = { initial_mode = "normal" },
+          git_status = { initial_mode = "normal" },
+          git_stash = { initial_mode = "normal" },
+          quickfix = { initial_mode = "normal" },
+          quickfixhistory = { initial_mode = "normal" },
+          loclist = { initial_mode = "normal" },
+          resume = { initial_mode = "normal" },
           git_branches = {
+            initial_mode = "normal",
             attach_mappings = function(_, map)
               actions.select_default:replace(actions.git_switch_branch)
               map({ "i", "n" }, "<C-s>", actions.git_checkout)
@@ -105,6 +127,7 @@ return {
             end,
           },
           buffers = {
+            initial_mode = "normal",
             sort_mru = true,
             sort_lastused = true,
             mappings = {
@@ -138,7 +161,7 @@ return {
             },
           },
           ["ui-select"] = {
-            require("telescope.themes").get_dropdown({}),
+            require("telescope.themes").get_dropdown({ initial_mode = "normal" }),
           },
         },
       })

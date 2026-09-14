@@ -1,0 +1,32 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -884,11 +884,18 @@
+             return None;
+         }
+ 
++        // Match render_vertical: padding is outside the visible tab range.
++        let row = row.checked_sub(self.style.padding_top)?;
++        let available_rows = self.last_rows.saturating_sub(self.style.padding_top);
++        if row >= available_rows {
++            return None;
++        }
++
+         let tab_count = self.tabs.len();
+         let active_index = self.active_tab_idx.saturating_sub(1);
+ 
+-        let (start_index, end_index, tabs_above, _tabs_below) =
+-            calculate_visible_range(tab_count, self.last_rows, active_index);
++        let (start_index, end_index, tabs_above, tabs_below) =
++            calculate_visible_range(tab_count, available_rows, active_index);
+ 
+         let content_start_row = if tabs_above > 0 { 1 } else { 0 };
+ 
+@@ -904,7 +911,7 @@
+             return Some(clicked_tab_index + 1);
+         }
+ 
+-        if row_in_content >= end_index - start_index {
++        if tabs_below > 0 && row_in_content == end_index - start_index {
+             let target = end_index.min(tab_count.saturating_sub(1));
+             return Some(target + 1);
+         }

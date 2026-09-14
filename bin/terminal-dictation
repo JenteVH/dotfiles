@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Local Whisper dictation for Niri. Toggle recording, then paste without Enter."""
+"""Local Whisper dictation for Niri and Hyprland. Toggle recording, then paste without Enter."""
 import argparse
 import fcntl
 import json
 import os
 from pathlib import Path
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,11 +14,53 @@ import time
 
 BASE = Path.home() / '.local/share/terminal-dictation'
 CACHE = Path.home() / '.cache/terminal-dictation'
-MODEL = Path(os.environ.get('DICTATION_MODEL', str(Path.home() / '.local/share/whisper-cpp/ggml-large-v3-turbo-q5_0.bin')))
-WHISPER = str(BASE / 'deps/whisper-vulkan/bin/whisper-cli')
-COPY = str(BASE / 'deps/clipboard/bin/wl-copy')
-TYPE = str(BASE / 'deps/wtype/bin/wtype')
+MODEL = Path(os.environ.get('DICTATION_MODEL', str(Path.home() / '.local/share/whisper-cpp/ggml-large-v3-turbo-q5_0.bin'))).expanduser()
 LANGUAGE = os.environ.get('DICTATION_LANGUAGE', 'auto')
+
+
+def executable(variable, *candidates):
+    """Allow overrides, retain Nix GC roots, then try native packages on PATH."""
+    override = os.environ.get(variable)
+    for candidate in ([override] if override else candidates):
+        found = shutil.which(os.path.expanduser(str(candidate)))
+        if found:
+            return found
+    raise RuntimeError(f'Missing executable: {override or candidates[-1]}. '
+                       f'Install it or set {variable}. See bin/terminal-dictation.md')
+
+
+def whisper():
+    return executable('DICTATION_WHISPER', BASE / 'deps/whisper-vulkan/bin/whisper-cli',
+                      BASE / 'deps/whisper/bin/whisper-cli', 'whisper-cli', 'whisper-cpp')
+
+
+def clipboard():
+    return executable('DICTATION_COPY', BASE / 'deps/clipboard/bin/wl-copy', 'wl-copy')
+
+
+def typer():
+    return executable('DICTATION_TYPE', BASE / 'deps/wtype/bin/wtype', 'wtype')
+
+
+def compositor_cli():
+    desktops = os.environ.get('XDG_CURRENT_DESKTOP', '').lower().split(':')
+    if 'hyprland' in desktops:
+        return 'hyprctl'
+    if 'niri' in desktops:
+        return 'niri'
+    return 'hyprctl' if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') else 'niri'
+
+
+def check_dependencies(recording=True):
+    paths = {'Whisper': whisper()}
+    if recording:
+        paths.update({'Clipboard': clipboard(), 'Typing': typer()})
+        for name in (compositor_cli(), 'pw-record', 'notify-send'):
+            if not shutil.which(name):
+                raise RuntimeError(f'Missing executable: {name}')
+    if not MODEL.is_file():
+        raise RuntimeError(f'Model missing: {MODEL}. See bin/terminal-dictation.md')
+    return paths
 
 
 def notify(message):
@@ -27,9 +70,16 @@ def notify(message):
 
 
 def focus():
-    result = subprocess.run(['niri', 'msg', '--json', 'focused-window'],
+    cli = compositor_cli()
+    command = ['hyprctl', '-j', 'activewindow'] if cli == 'hyprctl' else ['niri', 'msg', '--json', 'focused-window']
+    result = subprocess.run(command,
                             capture_output=True, text=True, timeout=5, check=True)
-    return json.loads(result.stdout)
+    window = json.loads(result.stdout)
+    if cli == 'hyprctl':
+        if not window or window.get('address') in (None, '', '0x0'):
+            return None
+        return {'id': window['address'], 'app_id': window.get('class', '')}
+    return window
 
 
 def phase(value):
@@ -54,7 +104,7 @@ def transcribe(audio, directory):
     output = Path(directory) / 'transcript'
     with (CACHE / 'whisper.log').open('w') as log:
         process = subprocess.Popen([
-            WHISPER, '-m', str(MODEL), '-f', str(audio),
+            whisper(), '-m', str(MODEL), '-f', str(audio),
             '-l', LANGUAGE, '-t', str(min(8, os.cpu_count() or 4)),
             '-bs', '1', '-bo', '1', '-otxt', '-of', str(output), '-nt', '-sns',
         ], stdout=log, stderr=log)
@@ -76,7 +126,7 @@ def transcribe(audio, directory):
 
 def deliver(text, target):
     (CACHE / 'last.txt').write_text(text)
-    subprocess.run([COPY, '--type', 'text/plain;charset=utf-8'],
+    subprocess.run([clipboard(), '--type', 'text/plain;charset=utf-8'],
                    input=text, text=True, check=True, timeout=5)
     current = focus()
     if not target or not current or current['id'] != target['id']:
@@ -86,16 +136,21 @@ def deliver(text, target):
     if not any(name in terminal for name in ('kitty', 'alacritty', 'wezterm', 'foot', 'konsole', 'terminal', 'ghostty')):
         notify('Copied to clipboard. Paste into your terminal when ready.')
         return
-    subprocess.run([TYPE, '-M', 'ctrl', '-M', 'shift', '-k', 'v',
+    subprocess.run([typer(), '-M', 'ctrl', '-M', 'shift', '-k', 'v',
                     '-m', 'shift', '-m', 'ctrl'], check=True, timeout=5)
     notify('Pasted. Review the prompt, then press Enter.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', choices=['toggle', 'cancel', 'status', 'transcribe'], default='toggle')
+    parser.add_argument('action', nargs='?', choices=['toggle', 'cancel', 'status', 'check', 'transcribe'], default='toggle')
     parser.add_argument('audio', nargs='?', help='Audio file for transcribe (prints text; does not paste)')
     args = parser.parse_args()
+    if args.action == 'check':
+        for name, path in check_dependencies().items():
+            print(f'{name}: {path}')
+        print(f'Model: {MODEL}')
+        return
     os.umask(0o077)
     CACHE.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (CACHE / 'lock').open('a') as lock:
@@ -120,8 +175,7 @@ def main():
             (CACHE / name).unlink(missing_ok=True)
         phase('starting')
         try:
-            if not MODEL.is_file():
-                raise RuntimeError(f'Model missing: {MODEL}')
+            check_dependencies(recording=args.action != 'transcribe')
             with tempfile.TemporaryDirectory(prefix='recording-', dir=CACHE) as directory:
                 if args.action == 'transcribe':
                     if not args.audio:

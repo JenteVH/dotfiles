@@ -443,6 +443,45 @@ local function apply_dap_buffer(bufnr)
   set_buffer_mapping(bufnr, "n", "i", normal_counted("l"), "Colemak: move right")
 end
 
+local neogit_filetypes = {
+  NeogitStatus = true,
+  NeogitLogView = true,
+  NeogitRefsView = true,
+  NeogitReflogView = true,
+  NeogitCommitView = true,
+  NeogitCommitSelectView = true,
+  NeogitStashView = true,
+  NeogitDiffView = true,
+  NeogitGitCommandHistory = true,
+}
+
+local function apply_neogit_buffer(bufnr)
+  if not active or not vim.api.nvim_buf_is_valid(bufnr) or not neogit_filetypes[vim.bo[bufnr].filetype] then
+    return
+  end
+
+  -- Reuse Neogit's navigation callbacks (including blank-line skipping).
+  -- Read snapshots on subsequent visits, after j/k have been removed.
+  for _, mapping in ipairs({ { "e", "j", "down" }, { "u", "k", "up" } }) do
+    local snapshot = buffer_snapshots[buffer_snapshot_key(bufnr, "n", mapping[2])]
+    local original = snapshot and snapshot.mapping or find_buffer_mapping(bufnr, "n", mapping[2])
+    local rhs = original and (original.callback or original.rhs) or mapping[2]
+    set_buffer_mapping(bufnr, "n", mapping[1], rhs, "Colemak: move " .. mapping[3])
+    remove_buffer_mapping(bufnr, "n", mapping[2])
+  end
+
+  set_buffer_mapping(bufnr, "n", "n", "h", "Colemak: move left")
+  set_buffer_mapping(bufnr, "n", "i", "l", "Colemak: move right")
+  for _, mapping in ipairs({
+    { "n", "h", "left" },
+    { "e", "j", "down" },
+    { "u", "k", "up" },
+    { "i", "l", "right" },
+  }) do
+    set_buffer_mapping(bufnr, "x", mapping[1], mapping[2], "Colemak: move " .. mapping[3])
+  end
+end
+
 local function apply_gitsigns_buffer(bufnr)
   if not active or not vim.api.nvim_buf_is_valid(bufnr) then
     return
@@ -464,6 +503,7 @@ local function apply_special_buffers()
     if dap_filetypes[vim.bo[bufnr].filetype] then
       apply_dap_buffer(bufnr)
     end
+    apply_neogit_buffer(bufnr)
     apply_gitsigns_buffer(bufnr)
   end
 end
@@ -606,11 +646,12 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
-    pattern = { "NvimTree", "dapui_*" },
+    pattern = { "NvimTree", "dapui_*", "Neogit*" },
     callback = function(args)
       vim.schedule(function()
         apply_nvim_tree_buffer(args.buf)
         apply_dap_buffer(args.buf)
+        apply_neogit_buffer(args.buf)
         apply_gitsigns_buffer(args.buf)
       end)
     end,
@@ -621,6 +662,7 @@ function M.setup()
       vim.schedule(function()
         apply_gitsigns_buffer(args.buf)
         apply_dap_buffer(args.buf)
+        apply_neogit_buffer(args.buf)
       end)
     end,
   })

@@ -1,92 +1,137 @@
 
-new_tab autralis
+new_tab
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
 set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [1], "window_groups": [{"id": 1, "window_ids": [1]}]}}
+cd /home/jente
+
+launch 'kitty-unserialize-data={"id": 1}'
+focus
+
+new_tab
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [3], "window_groups": [{"id": 2, "window_ids": [3]}]}}
 cd /home/jente/Documents/work/autralis
 
-launch 'kitty-unserialize-data={"id": 1, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 3, "cmd_at_shell_startup": "codex"}'
+focus
+
+new_tab autralis
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [4], "window_groups": [{"id": 3, "window_ids": [4]}]}}
+cd /home/jente/Documents/work/autralis
+
+launch 'kitty-unserialize-data={"id": 4, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab backend
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [2], "window_groups": [{"id": 2, "window_ids": [3]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [4], "window_groups": [{"id": 4, "window_ids": [5]}]}}
 cd /home/jente/Documents/work/autralis/expert4-backend
 
-launch 'kitty-unserialize-data={"id": 3, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 5, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab sales
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [3], "window_groups": [{"id": 3, "window_ids": [5]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 5, "window_ids": [6]}]}}
 cd /home/jente/Documents/work/autralis/expert4-sales-service
 
-launch 'kitty-unserialize-data={"id": 5, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 6, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab inspection
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [4], "window_groups": [{"id": 4, "window_ids": [6]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 6, "window_ids": [7]}]}}
 cd /home/jente/Documents/work/autralis/expert4-inspection-manager
 
-launch 'kitty-unserialize-data={"id": 6, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 7, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab docs
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [5], "window_groups": [{"id": 5, "window_ids": [7]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 7, "window_ids": [8]}]}}
 cd /home/jente/Documents/work/autralis/expert4-doc-generation-service
 
-launch 'kitty-unserialize-data={"id": 7, "cmd_at_shell_startup": "nvim"}'
-focus
-
-new_tab mobile
-layout fat
-enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [6], "window_groups": [{"id": 6, "window_ids": [8]}]}}
-cd /home/jente/Documents/work/autralis/autralis-seller-mobile
-
-launch 'kitty-unserialize-data={"id": 8, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 8, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab gateway
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [7], "window_groups": [{"id": 7, "window_ids": [9]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 8, "window_ids": [9]}]}}
 cd /home/jente/Documents/work/autralis/expert4-api-gateway
 
-launch 'kitty-unserialize-data={"id": 9, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 9, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab asset
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [8], "window_groups": [{"id": 8, "window_ids": [10]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 9, "window_ids": [10]}]}}
 cd /home/jente/Documents/work/autralis/expert4-asset-service
 
-launch 'kitty-unserialize-data={"id": 10, "cmd_at_shell_startup": "fg"}'
+launch 'kitty-unserialize-data={"id": 10, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab realtime
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [9], "window_groups": [{"id": 9, "window_ids": [11]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 10, "window_ids": [11]}]}}
 cd /home/jente/Documents/work/autralis/expert4-real-time-service
 
-launch 'kitty-unserialize-data={"id": 11, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 11, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
 new_tab frontend
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [15], "window_groups": [{"id": 15, "window_ids": [36]}]}}
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 11, "window_ids": [12]}]}}
 cd /home/jente/Documents/work/autralis/expert4-frontend
 
-launch 'kitty-unserialize-data={"id": 36, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 12, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
 focus
 
-focus_tab 9
+new_tab mobile
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 12, "window_ids": [13]}]}}
+cd /home/jente/Documents/work/autralis/autralis-seller-mobile
+
+launch 'kitty-unserialize-data={"id": 13, "cmd_at_shell_startup": "nvim"}'
+focus
+
+new_tab eurotax
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 13, "window_ids": [14]}]}}
+cd /home/jente/Documents/work/autralis
+
+launch 'kitty-unserialize-data={"id": 14, "cmd_at_shell_startup": "tsh ssh -N -L 0.0.0.0:12345:10.0.1.13:5432 autralis@AutralisWeb03"}'
+focus
+
+new_tab new-mobile
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 14, "window_ids": [15]}]}}
+cd /home/jente/Documents/work/autralis/mobile-rework
+
+launch 'kitty-unserialize-data={"id": 15, "cmd_at_shell_startup": ["/usr/bin/nvim"]}'
+focus
+
+new_tab PROD-db
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [15], "window_groups": [{"id": 15, "window_ids": [17]}]}}
+cd /home/jente
+
+launch 'kitty-unserialize-data={"id": 17}'
+focus
+
+focus_tab 3

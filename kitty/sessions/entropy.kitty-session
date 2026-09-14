@@ -1,29 +1,47 @@
 
-new_tab thelowlands
+new_tab entropy
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
 set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [1], "window_groups": [{"id": 1, "window_ids": [1]}]}}
-cd /home/jente/Documents/work/glaucus/entropy/projects/thelowlands
+cd /home/jente/Documents/work/glaucus/entropy-engine
 
-launch 'kitty-unserialize-data={"id": 1, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 1}'
 focus
 
-new_tab editor
+new_tab entropy
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [2], "window_groups": [{"id": 2, "window_ids": [3]}]}}
-cd /home/jente/Documents/work/glaucus/entropy/entropy/editor
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [3], "window_groups": [{"id": 2, "window_ids": [3]}]}}
+cd /home/jente/Documents/work/glaucus/entropy-engine
 
-launch 'kitty-unserialize-data={"id": 3, "cmd_at_shell_startup": "nvim"}'
+launch 'kitty-unserialize-data={"id": 3}'
 focus
 
 new_tab engine
 layout fat
 enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
-set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [3], "window_groups": [{"id": 3, "window_ids": [5]}]}}
-cd /home/jente/Documents/work/glaucus/entropy/entropy/engine
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [4], "window_groups": [{"id": 3, "window_ids": [4]}]}}
+cd /home/jente/Documents/work/glaucus/entropy-engine/entropy/engine
+
+launch 'kitty-unserialize-data={"id": 4, "cmd_at_shell_startup": "nvim"}'
+focus
+
+new_tab editor
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [5], "window_groups": [{"id": 4, "window_ids": [5]}]}}
+cd /home/jente/Documents/work/glaucus/entropy-engine/entropy/editor
 
 launch 'kitty-unserialize-data={"id": 5, "cmd_at_shell_startup": "nvim"}'
 focus
 
-focus_tab 2
+new_tab lowlands
+layout fat
+enabled_layouts fat,grid,horizontal,splits,stack,tall,vertical
+set_layout_state {"main_bias": [0.5, 0.5], "biased_map": {}, "opts": {"full_size": 1, "bias": 50, "mirrored": "n"}, "class": "Fat", "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 5, "window_ids": [6]}]}}
+cd /home/jente/Documents/work/glaucus/entropy-engine/projects/thelowlands
+
+launch 'kitty-unserialize-data={"id": 6, "cmd_at_shell_startup": "nvim"}'
+focus
+
+focus_tab 4

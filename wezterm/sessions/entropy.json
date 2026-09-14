@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "tabs": [
+    {
+      "title": "entropy",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/glaucus/entropy-engine"
+      }
+    },
+    {
+      "title": "entropy",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/glaucus/entropy-engine"
+      }
+    },
+    {
+      "title": "engine",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/glaucus/entropy-engine/entropy/engine",
+        "argv": [
+          "zsh",
+          "-ic",
+          "nvim"
+        ]
+      }
+    },
+    {
+      "title": "editor",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/glaucus/entropy-engine/entropy/editor",
+        "argv": [
+          "zsh",
+          "-ic",
+          "nvim"
+        ]
+      },
+      "active": true
+    },
+    {
+      "title": "lowlands",
+      "root": {
+        "active": true,
+        "cwd": "/home/jente/Documents/work/glaucus/entropy-engine/projects/thelowlands",
+        "argv": [
+          "zsh",
+          "-ic",
+          "nvim"
+        ]
+      }
+    }
+  ]
+}

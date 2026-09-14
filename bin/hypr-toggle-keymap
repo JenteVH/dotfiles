@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Select the same shortcut profiles as Niri; keyboard input stays configured in Hyprland.
+set -euo pipefail
+
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+current=$(readlink "$dir/keymap.conf")
+case "$current" in
+    keymap-qwerty.conf) profile=qwerty ;;
+    keymap-colemak.conf) profile=colemak ;;
+    *) printf 'Unrecognized Hyprland shortcut profile: %s\n' "$current" >&2; exit 1 ;;
+esac
+
+if (( $# > 1 )); then
+    printf 'Usage: hypr-toggle-keymap [toggle|qwerty|colemak|status]\n' >&2
+    exit 2
+fi
+case "${1:-toggle}" in
+    status) printf '%s\n' "$profile"; exit 0 ;;
+    toggle)
+        if [[ "$profile" == qwerty ]]; then profile=colemak; else profile=qwerty; fi
+        ;;
+    qwerty|colemak) profile=$1 ;;
+    *) printf 'Usage: hypr-toggle-keymap [toggle|qwerty|colemak|status]\n' >&2; exit 2 ;;
+esac
+
+target="keymap-$profile.conf"
+[[ -r "$dir/$target" ]] || { printf 'Missing profile: %s\n' "$dir/$target" >&2; exit 1; }
+
+# Replace the symlink atomically so config auto-reloads always see a valid profile.
+temporary_dir=$(mktemp -d "$dir/.keymap.XXXXXX")
+trap 'rm -f "$temporary_dir/keymap.conf"; rmdir "$temporary_dir"' EXIT
+ln -s "$target" "$temporary_dir/keymap.conf"
+mv -Tf "$temporary_dir/keymap.conf" "$dir/keymap.conf"
+
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    if ! hyprctl reload; then
+        printf 'Saved %s profile, but Hyprland reload failed.\n' "$profile" >&2
+        exit 1
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "Hyprland" "Shortcuts: $profile" || true
+    fi
+fi
+printf 'Hyprland shortcuts: %s\n' "$profile"

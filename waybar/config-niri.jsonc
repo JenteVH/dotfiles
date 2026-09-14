@@ -79,14 +79,14 @@
         "interval": 2,
         "format": " CPU {usage}%",
         "tooltip": true,
-        "on-click": "kitty --class btop btop"
+        "on-click": "wezterm start --always-new-process --class btop btop"
     },
 
     "memory": {
         "interval": 2,
         "format": " RAM {percentage}%",
         "tooltip-format": "RAM: {used:0.1f}GB / {total:0.1f}GB\nSwap: {swapUsed:0.1f}GB / {swapTotal:0.1f}GB",
-        "on-click": "kitty --class btop btop"
+        "on-click": "wezterm start --always-new-process --class btop btop"
     },
 
     "disk": {
@@ -94,7 +94,7 @@
         "format": " Disk {percentage_used}%",
         "path": "/",
         "tooltip-format": "Used: {used} / {total}\nFree: {free} ({percentage_free}%)",
-        "on-click": "kitty --class baobab baobab"
+        "on-click": "wezterm start --always-new-process --class baobab baobab"
     },
 
     "custom/temps": {
@@ -112,7 +112,7 @@
         "format-disconnected": "󰌙 Disconnected",
         "tooltip-format": "{ifname} via {gwaddr}\n {essid} ({signalStrength}%)\nIP: {ipaddr}\nUp: {bandwidthUpBytes} Down: {bandwidthDownBytes}",
         "tooltip-format-ethernet": "{ifname}\nIP: {ipaddr}\nUp: {bandwidthUpBytes} Down: {bandwidthDownBytes}",
-        "on-click": "kitty --class nmtui nmtui"
+        "on-click": "wezterm start --always-new-process --class nmtui nmtui"
     },
 
     "bluetooth": {
@@ -164,14 +164,14 @@
         "format": "󱄅",
         "tooltip": true,
         "tooltip-format": "NixOS system update",
-        "on-click": "kitty --hold --class updates sh -c 'sudo nix-env --delete-generations +3 -p /nix/var/nix/profiles/system && sudo nix-collect-garbage && sudo nixos-rebuild switch --flake /etc/nixos#nixos'"
+        "on-click": "wezterm --config exit_behavior=\"'Hold'\" start --always-new-process --class updates sh -c 'sudo nix-env --delete-generations +3 -p /nix/var/nix/profiles/system && sudo nix-collect-garbage && sudo nixos-rebuild switch --flake /etc/nixos#nixos'"
     },
 
     "custom/profile-update": {
         "format": "",
         "tooltip": true,
         "tooltip-format": "Update user profile packages",
-        "on-click": "kitty --hold --class updates sh -c 'nix profile upgrade \".*\"'"
+        "on-click": "wezterm --config exit_behavior=\"'Hold'\" start --always-new-process --class updates sh -c 'nix profile upgrade \".*\"'"
     },
 
     "wlr/taskbar": {
