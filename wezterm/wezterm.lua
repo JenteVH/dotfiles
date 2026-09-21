@@ -10,27 +10,29 @@ config.font = wezterm.font_with_fallback {
   { family = 'JetBrains Mono', weight = 'Thin' },
 }
 config.font_size = 12.5
+-- Keep underlines clear of AudioLink Mono's glyphs, including Neovim word matches.
+config.underline_position = '-3px'
 config.harfbuzz_features = { 'calt=1', 'clig=1', 'liga=1' }
 config.default_prog = { 'zsh' }
 config.send_composed_key_when_left_alt_is_pressed = false
 config.send_composed_key_when_right_alt_is_pressed = false
 config.enable_kitty_keyboard = true
 
--- Exact Catppuccin Macchiato palette from the active Kitty config.
+-- Match Neovim's Ashen palette, including OLED black and saturated reds.
 config.colors = {
-  foreground = '#cad3f5', background = '#24273a',
-  selection_fg = '#24273a', selection_bg = '#f4dbd6',
-  cursor_bg = '#f4dbd6', cursor_fg = '#24273a', cursor_border = '#f4dbd6',
-  scrollbar_thumb = '#939ab7', split = '#6e738d', visual_bell = '#eed49f',
-  ansi = { '#494d64', '#ed8796', '#a6da95', '#eed49f', '#8aadf4', '#f5bde6', '#8bd5ca', '#b8c0e0' },
-  brights = { '#5b6078', '#ed8796', '#a6da95', '#eed49f', '#8aadf4', '#f5bde6', '#8bd5ca', '#a5adcb' },
+  foreground = '#b4b4b4', background = '#000000',
+  selection_fg = '#e5e5e5', selection_bg = '#323232',
+  cursor_bg = '#ff4b4b', cursor_fg = '#000000', cursor_border = '#ff4b4b',
+  scrollbar_thumb = '#737373', split = '#535353', visual_bell = '#e53935',
+  ansi = { '#000000', '#e53935', '#d87c4a', '#e49a44', '#4a8b8b', '#a7a7a7', '#b4b4b4', '#d5d5d5' },
+  brights = { '#949494', '#e53935', '#d87c4a', '#e49a44', '#4a8b8b', '#a7a7a7', '#b4b4b4', '#d5d5d5' },
   tab_bar = {
-    background = '#181926',
-    active_tab = { fg_color = '#181926', bg_color = '#c6a0f6', intensity = 'Bold', italic = true },
-    inactive_tab = { fg_color = '#cad3f5', bg_color = '#1e2030' },
-    inactive_tab_hover = { fg_color = '#cad3f5', bg_color = '#363a4f' },
-    new_tab = { fg_color = '#cad3f5', bg_color = '#181926' },
-    new_tab_hover = { fg_color = '#181926', bg_color = '#c6a0f6' },
+    background = '#000000',
+    active_tab = { fg_color = '#000000', bg_color = '#e53935', intensity = 'Bold', italic = true },
+    inactive_tab = { fg_color = '#b4b4b4', bg_color = '#191919' },
+    inactive_tab_hover = { fg_color = '#e5e5e5', bg_color = '#323232' },
+    new_tab = { fg_color = '#b4b4b4', bg_color = '#000000' },
+    new_tab_hover = { fg_color = '#000000', bg_color = '#e53935' },
   },
 }
 config.window_background_opacity = 1.0
@@ -84,7 +86,7 @@ config.keys = {
   { key = 'k', mods = 'ALT', action = act.SendString '\x1bk' },
   { key = 'l', mods = 'ALT', action = act.SendString '\x1bl' },
   { key = 's', mods = 'CTRL|SHIFT', action = sessions.save_action(true) },
-  { key = 'o', mods = 'CTRL|ALT', action = sessions.open_action() },
+  -- { key = 'o', mods = 'CTRL|ALT', action = sessions.open_action() },
   { key = 'F7', mods = 'NONE', action = act.ActivateKeyTable { name = 'sessions', one_shot = true, timeout_milliseconds = 5000 } },
   { key = 'c', mods = 'CTRL|SHIFT', action = act.CopyTo 'Clipboard' },
   { key = 'v', mods = 'CTRL|SHIFT', action = act.PasteFrom 'Clipboard' },

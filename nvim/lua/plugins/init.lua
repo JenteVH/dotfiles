@@ -28,11 +28,31 @@ local palette = {
 }
 
 return {
-  -- Colorscheme
+  -- Default colorscheme
+  {
+    "ficd0/ashen.nvim",
+    tag = "*",
+    lazy = false,
+    priority = 1000,
+    config = function()
+      require("ashen").setup({
+        transparent = false,
+        colors = {
+          background = "#000000",
+          red_ember = "#e53935",
+          red_glowing = "#ff4b4b",
+          red_flame = "#ff2e2e",
+        },
+      })
+      vim.cmd.colorscheme("ashen")
+    end,
+  },
+
+  -- Catppuccin colorscheme
   {
     "catppuccin/nvim",
     name = "catppuccin",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     config = function()
       require("catppuccin").setup({

@@ -2,6 +2,15 @@ local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 local autosave_timer
 
+-- Neovim requests hints only from supporting clients, including ones that
+-- register the capability after attaching (such as Java's language server).
+autocmd("LspAttach", {
+  group = augroup("lsp_inlay_hints", { clear = true }),
+  callback = function(args)
+    vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+  end,
+})
+
 -- Close the location list after jumping to the selected item.
 autocmd("FileType", {
   group = augroup("location_list_enter", { clear = true }),
@@ -37,7 +46,7 @@ autocmd({ "InsertLeave", "TextChanged" }, {
       if vim.bo.buftype == "" and vim.bo.modified and vim.bo.modifiable and not vim.bo.readonly and vim.api.nvim_buf_get_name(0) ~= "" then
         vim.cmd("silent write")
       end
-    end, 300)
+    end, 1000)
   end,
 })
 

@@ -24,12 +24,16 @@ These window and workspace shortcuts work in both profiles:
 | Super+Shift+Space | Toggle whether the focused window floats. |
 | Super+Tab | Switch to the next window in the focused group. |
 | Super+Shift+Tab | Switch to the previous window in the focused group. |
-| Super+T | Toggle all windows between 95% opacity and fully opaque, including focused and fullscreen windows. |
+| Super+T | Toggle windows on the focused monitor between 95% opacity and fully opaque, including inactive and fullscreen windows. |
+| Super+B | Show or hide the Noctalia top bar on all monitors. |
 | Super+R | Start recording dictation; press again to transcribe and paste into the same terminal. |
 | Super+Shift+R | Cancel recording or transcription. |
 
-Transparency is enabled by default. The toggle changes the running session;
-reloading the config or starting a new session restores 95% opacity.
+Transparency is enabled by default. Each monitor toggles independently, using a
+named opacity rule that also applies to new windows and follows window moves
+between monitors. The other monitors keep their current opacity. An entirely
+empty monitor is a no-op until it has a window. The toggle changes the running
+session; reloading the config or starting a new session restores 95% opacity.
 
 Numbered workspaces use their position on each monitor, including workspaces
 migrated from disconnected monitors; scratchpads do not count. The all-monitor

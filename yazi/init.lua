@@ -5,3 +5,7 @@ require("relative-motions"):setup({
 })
 
 require("gvfs"):setup({})
+
+require("session"):setup({
+	sync_yanked = true,
+})
