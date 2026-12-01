@@ -133,7 +133,9 @@ return {
         end
 
         buf_set_keymap("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
-        buf_set_keymap("n", "gd", vim.lsp.buf.definition, "Go to definition")
+        local definition = vim.bo[bufnr].filetype == "twig"
+          and require("config.twig_navigation").definition or vim.lsp.buf.definition
+        buf_set_keymap("n", "gd", definition, "Go to definition")
         buf_set_keymap("n", "K", vim.lsp.buf.hover, "Hover documentation")
         buf_set_keymap("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
         buf_set_keymap("n", "<leader>wa", vim.lsp.buf.add_workspace_folder, "Add workspace folder")
@@ -248,6 +250,17 @@ return {
         settings = {
           json = {
             validate = { enable = true },
+          },
+        },
+      })
+
+      -- Twiggy uses the project Twig environment for Craft/Symfony completions.
+      -- The bridge runs PHP inside DDEV when the project has .ddev/config.yaml.
+      vim.lsp.config("twiggy_language_server", {
+        settings = {
+          twiggy = {
+            phpExecutable = vim.fn.stdpath("config") .. "/scripts/twiggy-php",
+            diagnostics = { twigCsFixer = false },
           },
         },
       })
@@ -457,6 +470,7 @@ return {
         "yamlls",
         "jsonls",
         "html",
+        "twiggy_language_server",
         "cssls",
         "dockerls",
         "vtsls",

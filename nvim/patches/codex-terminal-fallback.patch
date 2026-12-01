@@ -1,0 +1,66 @@
+diff --git a/lua/codex/init.lua b/lua/codex/init.lua
+index cf08380..5821d6c 100644
+--- a/lua/codex/init.lua
++++ b/lua/codex/init.lua
+@@ -342,9 +342,8 @@ function M.send_at_mention(file_path, start_line, end_line, context)
+     end
+     return success, error_msg
+   else
+-    -- Codex not connected, queue the mention and launch terminal
++    -- Terminal delivery and the WebSocket queue are alternative transports.
+     local formatted_path = format_at_mention_path(file_path) or file_path
+-    queue_mention(formatted_path, start_line, end_line)
+ 
+     -- Launch terminal with Codex
+     local terminal = require("codex.terminal")
+@@ -356,10 +355,16 @@ function M.send_at_mention(file_path, start_line, end_line, context)
+       local mention_text = build_at_mention_text(formatted_path, start_line, end_line)
+       if mention_text and mention_text ~= "" then
+         -- ターミナルの入力欄へ@メンションを差し込む
+-        terminal.send(mention_text .. " ", { submit = false })
++        if terminal.send(mention_text .. " ", { submit = false }) then
++          return true, nil
++        end
++        local error_msg = "Could not insert @ mention into the Codex terminal"
++        logger.error(context, error_msg)
++        return false, error_msg
+       end
+     end
+ 
++    queue_mention(formatted_path, start_line, end_line)
+     logger.debug(context, "Queued @ mention and launched Codex: " .. tostring(formatted_path))
+ 
+     return true, nil
+diff --git a/lua/codex/selection.lua b/lua/codex/selection.lua
+index 9c5bf2e..16e6dca 100644
+--- a/lua/codex/selection.lua
++++ b/lua/codex/selection.lua
+@@ -771,9 +771,6 @@ function M.send_at_mention_for_visual_selection(line1, line2)
+   if is_connected then
+     M.send_selection_update(selection_for_insert)
+   else
+-    -- 接続確立後に送るため、選択内容を内部状態へ保存する
+-    M.state.pending_selection = safe_deepcopy(selection_for_insert)
+-
+     -- Codex未接続時はターミナルへ本文を流し込み、入力欄を更新する
+     local config = codex_main.state and codex_main.state.config or {}
+     local allow_fallback = config.fallback_to_terminal_send ~= false
+@@ -781,9 +778,17 @@ function M.send_at_mention_for_visual_selection(line1, line2)
+       local payload = build_terminal_fallback_payload(selection_for_insert)
+       if payload ~= "" then
+         -- ターミナルへ送信すると入力欄の内容が変更される
+-        terminal.send(payload, { submit = true })
++        if terminal.send(payload, { submit = true }) then
++          M.state.pending_selection = nil
++          return true
++        end
++        logger.error("selection", "Could not send selection to the Codex terminal")
++        return false
+       end
+     end
++
++    -- Only keep selection state when waiting for WebSocket delivery.
++    M.state.pending_selection = safe_deepcopy(selection_for_insert)
+   end
+ 
+   -- Use connection-aware broadcasting from main module

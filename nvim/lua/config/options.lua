@@ -24,9 +24,12 @@ opt.signcolumn = "yes"
 opt.updatetime = 50
 opt.colorcolumn = "88"
 opt.cursorline = true
+-- Keep characters readable: underline when navigating, bar when typing.
+opt.guicursor = "n-v-c-sm:hor20,i-ci-ve-t:ver35,r-cr-o:hor25,a:blinkon0-Cursor/lCursor"
 opt.splitbelow = true
 opt.splitright = true
 opt.mouse = "a"
+opt.mousescroll = "ver:1,hor:1"
 opt.ignorecase = true
 opt.smartcase = true
 opt.completeopt = "menuone,noselect"

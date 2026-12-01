@@ -4,6 +4,13 @@ local keymap = vim.keymap.set
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- Toggle inlay hints for the current buffer
+keymap("n", "<leader>uh", function()
+  local enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+  vim.b.inlay_hints_enabled = enabled
+  vim.lsp.inlay_hint.enable(enabled, { bufnr = 0 })
+end, { desc = "Toggle inlay hints" })
+
 -- Better window navigation
 keymap({ "n", "x" }, "<C-h>", "<Esc><C-w>h", { desc = "Navigate left" })
 keymap({ "n", "x" }, "<C-j>", "<Esc><C-w>j", { desc = "Navigate down" })

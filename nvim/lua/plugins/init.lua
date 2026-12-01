@@ -30,9 +30,24 @@ local palette = {
 return {
   -- Default colorscheme
   {
+    "folke/tokyonight.nvim",
+    lazy = false,
+    priority = 1000,
+    opts = {
+      style = "night",
+      transparent = false,
+    },
+    config = function(_, opts)
+      require("tokyonight").setup(opts)
+      vim.cmd.colorscheme("tokyonight-night")
+    end,
+  },
+
+  -- Ashen colorscheme
+  {
     "ficd0/ashen.nvim",
     tag = "*",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     config = function()
       require("ashen").setup({
@@ -42,6 +57,38 @@ return {
           red_ember = "#e53935",
           red_glowing = "#ff4b4b",
           red_flame = "#ff2e2e",
+        },
+        hl = {
+          force_override = {
+            Cursor = { "#000000", "#f5e6c8" },
+            -- Keep brackets legible on both the cursor line and matching-pair background.
+            ["@punctuation.bracket"] = { "g_3" },
+            MatchParen = { "g_1", "g_8", { bold = true } },
+            -- Give XML structure and values distinct colors within Ashen's palette.
+            ["@tag.xml"] = { "orange_glow", nil, { bold = true } },
+            ["@tag.attribute.xml"] = { "orange_smolder" },
+            ["@tag.delimiter.xml"] = { "g_4" },
+            ["@string.xml"] = { "green_light" },
+            ["@punctuation.delimiter.xml"] = { "green_light" },
+            ["@number.xml"] = { "orange_golden" },
+            ["@boolean.xml"] = { "blue", nil, { bold = true } },
+            ["@markup.raw.xml"] = { "green_light" },
+          },
+          merge_override = {
+            CursorLineNr = { "#f5e6c8", nil, { bold = true } },
+          },
+          link = {
+            lCursor = "Cursor",
+            TermCursor = "Cursor",
+            -- Keep Vim's syntax fallback consistent while a parser is installing.
+            xmlTagName = "@tag.xml",
+            xmlNamespace = "@tag.xml",
+            xmlTag = "@tag.delimiter.xml",
+            xmlEndTag = "@tag.delimiter.xml",
+            xmlAttrib = "@tag.attribute.xml",
+            xmlString = "@string.xml",
+            xmlCdata = "@markup.raw.xml",
+          },
         },
       })
       vim.cmd.colorscheme("ashen")

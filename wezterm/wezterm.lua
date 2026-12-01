@@ -18,22 +18,11 @@ config.send_composed_key_when_left_alt_is_pressed = false
 config.send_composed_key_when_right_alt_is_pressed = false
 config.enable_kitty_keyboard = true
 
--- Match Neovim's Ashen palette, including OLED black and saturated reds.
+-- Match Neovim's Tokyo Night (night) palette.
+config.color_scheme = 'tokyonight_night'
 config.colors = {
-  foreground = '#b4b4b4', background = '#000000',
-  selection_fg = '#e5e5e5', selection_bg = '#323232',
-  cursor_bg = '#ff4b4b', cursor_fg = '#000000', cursor_border = '#ff4b4b',
-  scrollbar_thumb = '#737373', split = '#535353', visual_bell = '#e53935',
-  ansi = { '#000000', '#e53935', '#d87c4a', '#e49a44', '#4a8b8b', '#a7a7a7', '#b4b4b4', '#d5d5d5' },
-  brights = { '#949494', '#e53935', '#d87c4a', '#e49a44', '#4a8b8b', '#a7a7a7', '#b4b4b4', '#d5d5d5' },
-  tab_bar = {
-    background = '#000000',
-    active_tab = { fg_color = '#000000', bg_color = '#e53935', intensity = 'Bold', italic = true },
-    inactive_tab = { fg_color = '#b4b4b4', bg_color = '#191919' },
-    inactive_tab_hover = { fg_color = '#e5e5e5', bg_color = '#323232' },
-    new_tab = { fg_color = '#b4b4b4', bg_color = '#000000' },
-    new_tab_hover = { fg_color = '#000000', bg_color = '#e53935' },
-  },
+  -- Expose the scheme's tab colors to the custom Powerline tab renderer below.
+  tab_bar = wezterm.get_builtin_color_schemes()[config.color_scheme].tab_bar,
 }
 config.window_background_opacity = 1.0
 

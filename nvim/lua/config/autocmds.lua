@@ -7,7 +7,7 @@ local autosave_timer
 autocmd("LspAttach", {
   group = augroup("lsp_inlay_hints", { clear = true }),
   callback = function(args)
-    vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+    vim.lsp.inlay_hint.enable(vim.b[args.buf].inlay_hints_enabled ~= false, { bufnr = args.buf })
   end,
 })
 

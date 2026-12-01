@@ -3,9 +3,10 @@
 Link this directory to `~/.config/wezterm`. The CachyOS installation already
 has WezTerm. AudioLink Mono and JetBrains Mono Thin must also be installed.
 
-The configuration translates the active Kitty settings: AudioLink Mono at
-12.5 pt, ligatures, the exact Catppuccin Macchiato palette, opaque background,
-4 pt padding, no title bar, silent bell, and explicit
+The colors match Tokyo Night's night variant in Neovim, using WezTerm's built-in
+`tokyonight_night` scheme for the terminal and Powerline tabs.
+The configuration retains AudioLink Mono at 12.5 pt, ligatures, an opaque
+background, 4 pt padding, no title bar, silent bell, and explicit
 Alt+H/J/K/L escape sequences. It retains the older WezTerm configuration's
 120 FPS rendering, 10,000-line scrollback, search, splits, and quick selection.
 The native window title bar is disabled. Powerline tabs remain visible when
@@ -38,8 +39,9 @@ includes its original Teleport tunnel command, run only when you open it.
 WezTerm's [font fallback](https://wezterm.org/config/lua/wezterm/font_with_fallback.html)
 handles missing glyphs with JetBrains Mono Thin. It cannot force Kitty's
 `U+00C0–U+024F` symbol mapping for characters AudioLink already supplies.
-Kitty's relative 2 px underline adjustment, URL underline color, three marking
-colors, and automatic layout cycling have no direct equivalents in this config.
+Underlines sit 3 px below the baseline instead of Kitty's relative 2 px adjustment.
+Kitty's URL underline color, three marking colors, and automatic layout cycling
+have no direct equivalents in this config.
 Normal terminal applications can still choose their own cursor and text styles.
 
 Hyprland, both Niri keyboard profiles, Mango, and the Waybar launchers use

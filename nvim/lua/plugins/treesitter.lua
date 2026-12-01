@@ -33,7 +33,7 @@ return {
 
       treesitter.install({
         "python", "lua", "rust", "vim", "vimdoc", "json", "yaml", "toml",
-        "markdown", "markdown_inline", "bash", "dockerfile", "html", "css",
+        "markdown", "markdown_inline", "diff", "bash", "dockerfile", "html", "xml", "css",
         "javascript", "typescript", "tsx", "regex", "sql", "dart", "php",
         "php_only", "blade", "cpp", "c",
       }):await(function(err)

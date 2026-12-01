@@ -1,0 +1,12 @@
+[Unit]
+Description=Lock the Hyprland session before every system sleep
+PartOf=hyprland-session.target
+After=hyprland-session.target noctalia-shell.service
+
+[Service]
+ExecStart=/usr/bin/hypridle -c %h/.config/hypr/hypridle-sleep.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=hyprland-session.target

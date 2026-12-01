@@ -1,0 +1,9 @@
+[Unit]
+Description=Match window opacity to each Hyprland monitor's HDR/SDR mode
+PartOf=hyprland-session.target
+After=hyprland-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/monitor-opacity.py watch
+Restart=on-failure
+RestartSec=3

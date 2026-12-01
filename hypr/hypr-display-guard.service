@@ -1,0 +1,13 @@
+[Unit]
+Description=Coordinate lid state and Hyprland display recovery
+PartOf=hyprland-session.target
+After=hyprland-session.target hypr-sleep-lock.service
+Requires=hypr-sleep-lock.service
+
+[Service]
+ExecStart=/usr/bin/systemd-inhibit --what=handle-lid-switch --who=Hyprland-display-guard --why=Coordinate-lid-with-usable-displays --mode=block /usr/bin/python3 %h/.config/hypr/display-guard.py --watch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=hyprland-session.target
