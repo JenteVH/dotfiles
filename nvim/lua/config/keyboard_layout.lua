@@ -403,46 +403,6 @@ local function apply_nvim_tree_buffer(bufnr)
   set_buffer_mapping(bufnr, "n", "gE", api.fs.rename_basename, "Colemak: rename basename")
 end
 
-local dap_filetypes = {
-  dapui_breakpoints = true,
-  dapui_hover = true,
-  dapui_scopes = true,
-  dapui_stacks = true,
-  dapui_watches = true,
-}
-
-local function apply_dap_buffer(bufnr)
-  if not active or not vim.api.nvim_buf_is_valid(bufnr) or not dap_filetypes[vim.bo[bufnr].filetype] then
-    return
-  end
-
-  local edit
-  local current_edit = find_buffer_mapping(bufnr, "n", "e")
-  local edit_snapshot = buffer_snapshots[buffer_snapshot_key(bufnr, "n", "e")]
-  if current_edit and current_edit.desc ~= "Colemak: move down" then
-    edit = current_edit
-    if edit_snapshot then
-      edit_snapshot.exists = true
-      edit_snapshot.mapping = current_edit
-    end
-  end
-  if not edit and edit_snapshot and edit_snapshot.exists then
-    edit = edit_snapshot.mapping
-  end
-  if edit then
-    local rhs = edit.callback
-    if not rhs then
-      rhs = edit.rhs
-    end
-    set_buffer_mapping(bufnr, "n", "gE", rhs, "Colemak: edit DAP item")
-  end
-
-  set_buffer_mapping(bufnr, "n", "n", normal_counted("h"), "Colemak: move left")
-  set_buffer_mapping(bufnr, "n", "u", normal_counted("k"), "Colemak: move up")
-  set_buffer_mapping(bufnr, "n", "e", normal_counted("j"), "Colemak: move down")
-  set_buffer_mapping(bufnr, "n", "i", normal_counted("l"), "Colemak: move right")
-end
-
 local neogit_filetypes = {
   NeogitStatus = true,
   NeogitLogView = true,
@@ -499,9 +459,6 @@ local function apply_special_buffers()
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
     if vim.bo[bufnr].filetype == "NvimTree" then
       apply_nvim_tree_buffer(bufnr)
-    end
-    if dap_filetypes[vim.bo[bufnr].filetype] then
-      apply_dap_buffer(bufnr)
     end
     apply_neogit_buffer(bufnr)
     apply_gitsigns_buffer(bufnr)
@@ -646,11 +603,10 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
-    pattern = { "NvimTree", "dapui_*", "Neogit*" },
+    pattern = { "NvimTree", "Neogit*" },
     callback = function(args)
       vim.schedule(function()
         apply_nvim_tree_buffer(args.buf)
-        apply_dap_buffer(args.buf)
         apply_neogit_buffer(args.buf)
         apply_gitsigns_buffer(args.buf)
       end)
@@ -661,16 +617,7 @@ function M.setup()
     callback = function(args)
       vim.schedule(function()
         apply_gitsigns_buffer(args.buf)
-        apply_dap_buffer(args.buf)
         apply_neogit_buffer(args.buf)
-      end)
-    end,
-  })
-  vim.api.nvim_create_autocmd({ "BufWinEnter", "TextChanged" }, {
-    group = group,
-    callback = function(args)
-      vim.schedule(function()
-        apply_dap_buffer(args.buf)
       end)
     end,
   })

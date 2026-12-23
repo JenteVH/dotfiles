@@ -2,9 +2,9 @@ local dap = require('dap')
 dap.set_log_level('DEBUG')
 -- The UI is validated separately; callbacks here operate on their actual session,
 -- including child sessions created by the JS adapter.
-for _, event in ipairs({'event_initialized', 'event_terminated', 'event_exited'}) do
-  dap.listeners.after[event]['dapui_config'] = nil
-end
+dap.listeners.after.event_initialized.debug_tab = nil
+dap.listeners.after.event_exited.debug_tab = nil
+dap.listeners.on_session.debug_tab = nil
 local case = assert(vim.env.DEBUG_CASE)
 local root = assert(vim.env.DEBUG_FIXTURES)
 local spec = {

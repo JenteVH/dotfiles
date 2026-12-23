@@ -8,24 +8,48 @@ Open Neovim from the project root, open a source file, set a breakpoint with
 | F5 | Start / continue |
 | F10 / F11 / F12 | Step over / into / out |
 | Space d b / Space d B | Breakpoint / conditional breakpoint |
-| Space d u | Toggle scopes, watches, stack and console |
+| Space d u | Focus the debug tab or toggle its panel |
 | Space d E | Inspect expression under cursor |
 | Space d e (visual mode) | Inspect selection |
-| Space d r | Debug REPL |
+| Space d r | Open and focus the debug REPL |
 | Space d l | Run last configuration |
 | Space d q | Stop the session and its child sessions |
 | Space d R | Restart |
 
-Debugger panels open in a separate, reusable tab so existing terminal splits
-keep their dimensions. This avoids a Neovim terminal-renderer crash seen when
-resizing the embedded Codex terminal. Use `gt` / `gT` to switch between the
-debugger and your original tab. `Space d u` focuses the debugger tab from
-elsewhere, or toggles its panels when already there. Panels and output stay open
-after a program exits or a session ends; an exit notification shows the status
-code. Close the panels with `Space d u` when finished reviewing the output.
+## Debug panel
 
-`DapHealth` checks installed adapters and runtime dependencies. `DapShowLog`
-opens the DAP log; `MasonLog` shows adapter installation failures.
+[nvim-dap-view](https://github.com/igorlfs/nvim-dap-view) opens a single panel
+below the source in a reusable tab. This keeps terminal splits in the original
+tab at their existing size and avoids a crash when the Codex terminal redraws.
+Use `gt` / `gT` to switch tabs. Use `Space d u` to open the panel in the debug tab
+even when you are working elsewhere.
+
+Each launch starts in Scopes. Focus the panel with `Ctrl-w j` (`Ctrl-w e` on
+Colemak). In Normal mode, press a capital letter to change views.
+
+| Key | View | Actions |
+| --- | --- | --- |
+| S | Scopes | Enter expands a variable. `gE` changes its value. |
+| W | Watches | `a` appends, `gi` inserts, `gE` edits and `d` removes an expression. |
+| B | Breakpoints | Enter jumps to the source. `t` toggles, `gE` edits the condition and `d` deletes. |
+| T | Threads and stack | Enter jumps to the selected frame. |
+| E | Exceptions | Enter toggles an exception filter. |
+| K | Sessions | Enter switches to the selected session. |
+| R | REPL | Evaluate expressions and review adapter output. |
+| C | Console | Read program output or provide input when the adapter uses a terminal. |
+
+`[v` and `]v` cycle through views. The shortcuts above leave `n/u/e/i` available
+for Colemak movement. Use `:DapViewWatch` on an expression or a selection to add
+a watch. Press `q` or Escape to close an inspection popup. Inline values use
+Tree-sitter and are on by default. Toggle them with `:DapViewVirtualTextToggle`.
+
+When the last session closes, the panel shows its console or REPL output.
+If you switched tabs or hid the panel, the output appears when you return or
+reopen it. An exit notification includes the status code when the adapter
+reports one. Use `Space d u` to hide the panel.
+
+`:DapHealth` checks installed adapters and runtime dependencies. `:DapShowLog`
+opens the DAP log and `:MasonLog` shows adapter installation failures.
 
 ## Installation
 
@@ -85,9 +109,21 @@ Go uses Delve's build/debug and test modes. `Space d t` debugs the nearest test;
 `Space d T` repeats it. Python/Go test navigation requires their Tree-sitter
 parsers (the existing Tree-sitter configuration installs parsers on demand).
 
-Remote Python/Go choices ask for a port. Start the remote debugger yourself and
-forward the port as needed. Docker Python also asks for its source root; put
-permanent mappings in the project's launch file.
+For a Python web service in Docker Compose, open a Python file on the host,
+set a breakpoint with `Space d b`, press `F5` and choose **Attach to Docker
+debugpy**. Send a request to the service to hit the breakpoint. Use `Space d q`
+to detach from the Python processes and leave the web service running.
+
+Neovim uses the Docker CLI to find a running container for the file's project.
+It looks for a bind mount of the project root and the host port published for
+container port `5678`. Each service can have its own host port, for example
+`127.0.0.1:5680:5678`. Start the service under `python -m debugpy --listen
+0.0.0.0:5678` inside the container before attaching.
+
+If Neovim can't find a unique match, it prompts for the host port and container
+source root. For manual mapping, start Neovim in the directory that corresponds
+to the container source root. The other remote Python and Go choices prompt
+for a port.
 
 ### PHP
 
@@ -183,18 +219,21 @@ They need local sockets/process tracing and the language toolchains. They do
 not attach to existing application processes. See the runner's default case
 list; pass case names to run a subset.
 
-Run the UI regression test from this Neovim config directory:
+Run the UI and breakpoint tests from this Neovim config directory.
 
 ```sh
 nvim --headless -u NONE -i NONE -c 'lua local ok, err = pcall(dofile, "tests/debug/ui.lua"); if not ok then print(err); vim.cmd("cquit 1") end' -c 'qa!'
+nvim --headless -u NONE -i NONE -l tests/debug/breakpoints.lua
 ```
 
-It checks that existing terminal windows keep their dimensions through debugger
-open/close, toggles, REPL use, and debug-tab recreation. It also checks that
-normal and failed program exits preserve the output and report their exit codes.
+These checks cover terminal dimensions, tab reuse and recovery, Colemak
+navigation, conditional breakpoints, REPL and console output, and exit codes.
 
 Run `nvim --headless -u NONE -l tests/debug/project.lua` to check project-file
 loading, reloads, error handling, and provider registration.
+
+Run `nvim --headless -u NONE -l tests/debug/docker_python.lua` to check Docker
+port discovery and the manual fallback without starting any containers.
 
 References: [nvim-dap](https://github.com/mfussenegger/nvim-dap),
 [Mason](https://github.com/mason-org/mason.nvim),

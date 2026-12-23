@@ -23,9 +23,8 @@ conditional()
 assert(prompts == 1 and breakpoints.get(source)[source][1].condition == 'value == 41')
 local source_breakpoint = vim.deepcopy(breakpoints.get(source))
 for _, special in ipairs({
-  { 'nofile', 'dapui_breakpoints' }, { 'nofile', 'dapui_scopes' },
-  { 'nofile', 'dapui_stacks' }, { 'prompt', 'dapui_watches' },
-  { 'prompt', 'dap-repl' }, { 'terminal', 'dapui_console' }, { '', '' },
+  { 'nofile', 'dap-view' }, { 'nofile', 'dap-view-hover' }, { 'nofile', 'dap-view-help' },
+  { 'prompt', 'dap-repl' }, { 'terminal', 'dap-view-term' }, { '', '' },
 }) do
   local buf = api.nvim_create_buf(false, true)
   if special[1] == 'terminal' then

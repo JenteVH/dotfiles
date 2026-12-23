@@ -41,7 +41,7 @@ if 'typescript' in cases:
 def run(case):
     env = dict(os.environ, DEBUG_CASE=case, DEBUG_FIXTURES=str(fixtures),
                DEBUG_CONFIG=str(config), DEBUG_SESSION=str(suite/"session.lua"), DEBUG_TEST_ROOT=str(root), DEBUG_TEST_INIT=str(suite/'init.lua'),
-               XDG_CACHE_HOME=str(root/'cache'), XDG_STATE_HOME=str(root/('state-'+case)),
+               XDG_CACHE_HOME=str(root/('cache-'+case)), XDG_STATE_HOME=str(root/('state-'+case)),
                NVIM_LOG_FILE=str(root/(case+'-nvim.log')), DEBUGINFOD_URLS='')
     try:
         result = subprocess.run(['nvim', '--headless', '-u', str(suite/'init.lua'), '-i', 'NONE',

@@ -11,14 +11,20 @@ local function breakpoint(conditional)
   end
 end
 
+local function stop()
+  if require("config.debug.python").detach_docker() then return end
+  require("dap").terminate({ hierarchy = true })
+end
+
 return {
   { "mason-org/mason.nvim", lazy = false, opts = {} },
   {
     "mfussenegger/nvim-dap",
     lazy = false,
     dependencies = {
-      "mason-org/mason.nvim", "nvim-neotest/nvim-nio", "rcarriga/nvim-dap-ui",
-      "theHamsta/nvim-dap-virtual-text", "nvim-telescope/telescope-dap.nvim",
+      "mason-org/mason.nvim",
+      -- v1.4.0 plus upstream #216 for conditional breakpoints on Neovim 0.12.
+      { "igorlfs/nvim-dap-view", commit = "f06c8715ea112bd4ae0f3514fecfac8702072e28" },
       "mfussenegger/nvim-dap-python", "leoluz/nvim-dap-go", "jbyuki/one-small-step-for-vimkind",
     },
     keys = {
@@ -30,11 +36,11 @@ return {
       { "<leader>dB", function() breakpoint(true) end, desc = "Debug: Conditional Breakpoint" },
       { "<leader>dr", function() require("config.debug.ui").repl() end, desc = "Debug: Open REPL" },
       { "<leader>dl", function() require("dap").run_last() end, desc = "Debug: Run Last" },
-      { "<leader>dq", function() require("dap").terminate({ hierarchy = true }) end, desc = "Debug: Stop" },
+      { "<leader>dq", stop, desc = "Debug: Stop" },
       { "<leader>dR", function() require("dap").restart() end, desc = "Debug: Restart" },
       { "<leader>du", function() require("config.debug.ui").toggle() end, desc = "Debug: Toggle UI" },
-      { "<leader>dE", function() require("dapui").eval() end, desc = "Debug: Eval" },
-      { "<leader>de", function() require("dapui").eval() end, desc = "Debug: Eval Selection", mode = "v" },
+      { "<leader>dE", function() require("dap-view").hover() end, desc = "Debug: Eval" },
+      { "<leader>de", function() require("dap-view").hover() end, desc = "Debug: Eval Selection", mode = "v" },
     },
     config = function() require("config.debug").setup() end,
   },
